@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, downloadText, formatTags, parseCsv } from "../../api.js";
 import { Modal } from "../Shared/Modal.jsx";
 
@@ -536,7 +536,7 @@ function TokensSection({ projectId, tokens, onRefresh, setStatus, onNavigate }) 
             setRevealed((prev) => ({ ...prev, [entry.id]: true }));
             setStatus("Token revealed.");
         } catch (err) {
-            setStatus(err?.message || "Failed to reveal token.");
+            setStatus(err?.toDisplayString?.() || err?.message || "Failed to reveal token.");
         }
     };
 

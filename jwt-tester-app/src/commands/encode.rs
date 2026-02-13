@@ -4,7 +4,7 @@ use crate::error::{AppError, AppResult};
 use crate::io_utils::read_json_value;
 use crate::jwt_ops;
 use crate::key_resolver::resolve_encoding_key;
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use jsonwebtoken::jwk::Jwk;
 use serde_json::json;
 use std::path::PathBuf;
@@ -15,23 +15,11 @@ pub fn run(
     args: EncodeArgs,
     cfg: OutputConfig,
 ) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let (token, key_label) = encode_from_args(no_persist, data_dir, &args)?;
         write_token_output(&args.out, &token)?;
         Ok(build_command_output(token, key_label))
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 fn encode_from_args(

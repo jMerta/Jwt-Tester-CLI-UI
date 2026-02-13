@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { api, parseCsv, ALGORITHMS } from "../../api.js";
 import { Tooltip } from "../Shared/Tooltip.jsx";
 
@@ -61,7 +61,7 @@ export function TokenBuilder({ projectName, keys, onRefresh, setStatus }) {
             await onRefresh();
         } catch (err) {
             setOutput("");
-            setStatus(err?.message || "Token encoding failed.");
+            setStatus(err?.toDisplayString?.() || err?.message || "Token encoding failed.");
         }
     };
 

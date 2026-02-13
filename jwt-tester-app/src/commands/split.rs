@@ -1,13 +1,13 @@
 use crate::cli::{SplitArgs, SplitFormat};
-use crate::error::{AppError, AppResult};
+use crate::error::AppError;
 use crate::io_utils::read_input;
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use serde_json::json;
 
 pub fn run(args: SplitArgs, cfg: OutputConfig) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let token = read_input(&args.token)?;
         let parts: Vec<&str> = token.trim().split('.').collect();
         if parts.len() != 3 {
@@ -53,19 +53,7 @@ pub fn run(args: SplitArgs, cfg: OutputConfig) -> i32 {
         text.push_str("\nSignature (hex):\n");
         text.push_str(data["signature"]["hex"].as_str().unwrap_or(""));
         Ok(CommandOutput::new(data, text))
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 #[cfg(test)]

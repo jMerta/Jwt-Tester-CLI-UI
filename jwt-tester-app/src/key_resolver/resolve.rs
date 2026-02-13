@@ -41,7 +41,8 @@ pub fn resolve_verification_key_with_vault(
         if args.try_all_keys {
             return Err(AppError::invalid_key(
                 "--try-all-keys is only valid with --project",
-            ));
+            )
+            .with_hint("use --project <name> instead of --secret/--key to enable multi-key trial"));
         }
         if let Some(jwks_spec) = &args.jwks {
             let jwks_raw = read_input(jwks_spec)?;
@@ -59,14 +60,16 @@ pub fn resolve_verification_key_with_vault(
         if args.secret.is_some() && args.key.is_some() {
             return Err(AppError::invalid_key(
                 "provide only one of --secret or --key",
-            ));
+            )
+            .with_hint("use --secret for HMAC algorithms, --key for RSA/EC/EdDSA"));
         }
 
         if let Some(secret) = &args.secret {
             if !matches!(alg, Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512) {
                 return Err(AppError::invalid_key(
                     "--secret is only valid with HS256/384/512",
-                ));
+                )
+                .with_hint("use --key for asymmetric algorithms (RSA/PS/EC/EdDSA)"));
             }
             let secret = read_input_bytes(secret)?;
             let key = DecodingKey::from_secret(&secret);
@@ -77,7 +80,8 @@ pub fn resolve_verification_key_with_vault(
             if matches!(alg, Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512) {
                 return Err(AppError::invalid_key(
                     "--key is only valid with RSA/PS/EC/EdDSA algorithms",
-                ));
+                )
+                .with_hint("use --secret for HMAC algorithms"));
             }
             let bytes = read_input_bytes(key_spec)?;
             let format = args.key_format.unwrap_or_else(|| detect_key_format(&bytes));
@@ -89,7 +93,10 @@ pub fn resolve_verification_key_with_vault(
     let project = args
         .project
         .clone()
-        .ok_or_else(|| AppError::invalid_key("provide --project or a direct key input"))?;
+        .ok_or_else(|| {
+            AppError::invalid_key("provide --project or a direct key input")
+                .with_hint("use --secret <value> for HMAC, --key @file.pem for asymmetric, or --project <name> for vault keys")
+        })?;
     let header = jwt_ops::decode_header_only(token)?;
     let token_kid = header.kid.clone();
     let (project_entry, candidates) = resolve_project_keys(
@@ -155,7 +162,8 @@ pub fn resolve_encoding_key_with_vault(
         if args.secret.is_some() && args.key.is_some() {
             return Err(AppError::invalid_key(
                 "provide only one of --secret or --key",
-            ));
+            )
+            .with_hint("use --secret for HMAC algorithms, --key for RSA/EC/EdDSA"));
         }
 
         if let Some(secret) = &args.secret {
@@ -163,7 +171,8 @@ pub fn resolve_encoding_key_with_vault(
             if !matches!(alg, Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512) {
                 return Err(AppError::invalid_key(
                     "--secret is only valid with HS256/384/512",
-                ));
+                )
+                .with_hint("use --key for asymmetric algorithms (RSA/PS/EC/EdDSA)"));
             }
             let secret = read_input_bytes(secret)?;
             let key = EncodingKey::from_secret(&secret);
@@ -175,7 +184,8 @@ pub fn resolve_encoding_key_with_vault(
             if matches!(alg, Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512) {
                 return Err(AppError::invalid_key(
                     "--key is only valid with RSA/PS/EC/EdDSA algorithms",
-                ));
+                )
+                .with_hint("use --secret for HMAC algorithms"));
             }
             let bytes = read_input_bytes(key_spec)?;
             let format = args.key_format.unwrap_or_else(|| detect_key_format(&bytes));
@@ -187,7 +197,10 @@ pub fn resolve_encoding_key_with_vault(
     let project = args
         .project
         .clone()
-        .ok_or_else(|| AppError::invalid_key("provide --project or a direct key input"))?;
+        .ok_or_else(|| {
+            AppError::invalid_key("provide --project or a direct key input")
+                .with_hint("use --secret <value> for HMAC, --key @file.pem for asymmetric, or --project <name> for vault keys")
+        })?;
     let (_project_entry, key) =
         resolve_project_key_single(vault, &project, &args.key_id, &args.key_name)?;
     let expected_kind = expected_kind(Algorithm::from(args.alg));

@@ -1,3 +1,7 @@
+// AppError carries rich context (message, hint, details) which makes it 128+ bytes.
+// This is acceptable for a CLI/API error type that's not in a hot loop.
+#![allow(clippy::result_large_err)]
+
 mod claims;
 mod cli;
 mod commands;

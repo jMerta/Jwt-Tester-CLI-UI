@@ -1,10 +1,10 @@
 use crate::cli::{DecodeArgs, VerifyCommonArgs};
 use crate::commands::verify::verify_token_with_args;
 use crate::date_utils::{extract_dates, parse_date_mode};
-use crate::error::{AppError, AppResult};
+use crate::error::AppError;
 use crate::io_utils::read_input;
 use crate::jwt_ops;
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -14,7 +14,7 @@ pub fn run(
     args: DecodeArgs,
     cfg: OutputConfig,
 ) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let token = read_input(&args.token)?;
         let decoded = jwt_ops::decode_unverified(&token)?;
         let date_mode = parse_date_mode(args.date)?;
@@ -54,19 +54,7 @@ pub fn run(
         }
 
         Ok(CommandOutput::new(data, text))
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 fn has_verify_request(args: &VerifyCommonArgs) -> bool {

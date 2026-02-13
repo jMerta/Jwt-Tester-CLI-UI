@@ -4,7 +4,7 @@ use crate::io_utils::read_input;
 use crate::keygen::{
     generate_key_material, parse_ec_curve, KeyGenSpec, DEFAULT_HMAC_BYTES, DEFAULT_RSA_BITS,
 };
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use crate::vault::{
     KeyEntry, KeyEntryInput, ProjectEntry, ProjectInput, TokenEntry, TokenEntryInput, Vault,
     VaultConfig,
@@ -142,7 +142,7 @@ fn build_keygen_spec(
 }
 
 pub fn run(no_persist: bool, data_dir: Option<PathBuf>, args: VaultArgs, cfg: OutputConfig) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let vault = Vault::open(VaultConfig {
             no_persist,
             data_dir,
@@ -150,19 +150,7 @@ pub fn run(no_persist: bool, data_dir: Option<PathBuf>, args: VaultArgs, cfg: Ou
         .map_err(|e| AppError::invalid_key(e.to_string()))?;
 
         execute(&vault, args)
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 pub(crate) fn execute(vault: &Vault, args: VaultArgs) -> AppResult<CommandOutput> {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { api, downloadText } from "../../api.js";
 
 export function Settings({ onRefresh, setStatus }) {

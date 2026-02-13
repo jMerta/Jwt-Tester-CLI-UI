@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 export function Sidebar({ currentView, setView, projects = [], selectedProjectId, onSelectProject, onNewProject }) {
     const [collapsed, setCollapsed] = useState(false);

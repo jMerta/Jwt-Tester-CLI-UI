@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { api, parseCsv, ALGORITHMS } from "../../api.js";
 
 export function TokenVerifier({ projectName, keys, setStatus }) {
@@ -55,7 +55,7 @@ export function TokenVerifier({ projectName, keys, setStatus }) {
             setStatus("Verification complete.");
         } catch (err) {
             setOutput("");
-            setStatus(err?.message || "Verification failed.");
+            setStatus(err?.toDisplayString?.() || err?.message || "Verification failed.");
         } finally {
             setLoading(false);
         }
