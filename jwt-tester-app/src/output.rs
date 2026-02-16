@@ -69,6 +69,27 @@ pub fn emit_err(cfg: OutputConfig, err: AppError) {
     }
 }
 
+/// Run a command closure and handle output/error emission.
+///
+/// Eliminates the repeated `match result { Ok(out) => { emit_ok; 0 } Err(err) => ... }`
+/// boilerplate pattern found in every command module.
+pub fn run_command<F>(cfg: OutputConfig, f: F) -> i32
+where
+    F: FnOnce() -> crate::error::AppResult<CommandOutput>,
+{
+    match f() {
+        Ok(out) => {
+            emit_ok(cfg, out);
+            0
+        }
+        Err(err) => {
+            let code = err.exit_code();
+            emit_err(cfg, err);
+            code
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

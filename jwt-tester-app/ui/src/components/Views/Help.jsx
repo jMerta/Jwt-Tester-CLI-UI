@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Tooltip } from "../Shared/Tooltip.jsx";
 
 // --- Components ---
@@ -238,7 +238,7 @@ const HELP_CONTENT = [
           Fill standard claims, add custom JSON, and sign with your chosen algorithm.
         </HelpItem>
         <HelpItem title="4) Verify and debug" badge="Token Verifier">
-          Validate signatures and claims. Use "Try All Keys" if the <code>kid</code> is unknown.
+          Validate signatures and claims. Use &ldquo;Try All Keys&rdquo; if the <code>kid</code> is unknown.
         </HelpItem>
       </>
     ),
@@ -394,7 +394,7 @@ export function Help() {
 
         {filteredContent.length === 0 && (!showFaq || filteredFaqs.length === 0) && (
             <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
-                No results found for "{searchQuery}"
+                No results found for &ldquo;{searchQuery}&rdquo;
             </div>
         )}
 

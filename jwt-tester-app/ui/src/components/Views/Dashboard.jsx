@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { api, formatTags } from "../../api.js";
 import { Stat } from "../Shared/Stat.jsx";
 
@@ -43,7 +42,7 @@ export function Dashboard({
             setStatus("Project deleted.");
             await onRefresh();
         } catch (err) {
-            setStatus(err.message || "Failed to delete project.");
+            setStatus(err?.toDisplayString?.() || err?.message || "Failed to delete project.");
         }
     };
 

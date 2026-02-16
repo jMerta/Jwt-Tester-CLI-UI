@@ -35,6 +35,9 @@ jobs:
       - name: Install UI deps
         working-directory: jwt-tester-app/ui
         run: npm ci
+      - name: Lint UI
+        working-directory: jwt-tester-app/ui
+        run: npm run lint
       - name: Run UI tests
         working-directory: jwt-tester-app/ui
         run: npm run test

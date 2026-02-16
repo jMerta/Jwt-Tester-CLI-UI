@@ -1,13 +1,12 @@
 use crate::cli::InspectArgs;
 use crate::date_utils::{extract_dates, parse_date_mode};
-use crate::error::AppResult;
 use crate::io_utils::read_input;
 use crate::jwt_ops;
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use serde_json::json;
 
 pub fn run(args: InspectArgs, cfg: OutputConfig) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let token = read_input(&args.token)?;
         let decoded = jwt_ops::decode_unverified(&token)?;
         let header = jwt_ops::decode_header_only(&token)?;
@@ -57,19 +56,7 @@ pub fn run(args: InspectArgs, cfg: OutputConfig) -> i32 {
             text.push('\n');
         }
         Ok(CommandOutput::new(data, text))
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 #[cfg(test)]

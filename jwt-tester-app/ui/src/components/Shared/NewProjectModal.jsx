@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { api, parseCsv } from '../../api';
 
 export function NewProjectModal({ isOpen, onClose, onProjectCreated }) {
@@ -22,7 +22,7 @@ export function NewProjectModal({ isOpen, onClose, onProjectCreated }) {
         setIsLoading(true);
 
         try {
-            const res = await api("/api/vault/projects", {
+            await api("/api/vault/projects", {
                 method: "POST",
                 body: JSON.stringify({
                     name: name.trim(),

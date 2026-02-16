@@ -99,4 +99,35 @@ impl TestVault {
     pub fn assert_exit(&self, args: &[&str], code: i32) {
         self.cmd().args(args).assert().failure().code(code);
     }
+
+    /// Run a command expected to fail and return the JSON error body.
+    pub fn run_json_err(&self, args: &[&str]) -> Value {
+        let output = self
+            .cmd()
+            .arg("--json")
+            .args(args)
+            .output()
+            .expect("failed to run jwt-tester");
+        assert!(
+            !output.status.success(),
+            "expected command to fail but it succeeded: stdout={}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        serde_json::from_slice(&output.stdout).expect("invalid JSON error output")
+    }
+}
+
+/// Run a command expected to fail and return the JSON error body.
+pub fn run_json_err(args: &[&str]) -> Value {
+    let output = assert_cmd::cargo::cargo_bin_cmd!()
+        .arg("--json")
+        .args(args)
+        .output()
+        .expect("failed to run jwt-tester");
+    assert!(
+        !output.status.success(),
+        "expected command to fail but it succeeded: stdout={}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    serde_json::from_slice(&output.stdout).expect("invalid JSON error output")
 }

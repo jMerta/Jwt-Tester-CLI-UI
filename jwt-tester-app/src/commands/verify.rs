@@ -3,7 +3,7 @@ use crate::error::{AppError, AppResult, ErrorKind};
 use crate::io_utils::read_input;
 use crate::jwt_ops::{self, VerifyOptions};
 use crate::key_resolver::{resolve_verification_key, KeySource};
-use crate::output::{emit_err, emit_ok, CommandOutput, OutputConfig};
+use crate::output::{run_command, CommandOutput, OutputConfig};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -13,23 +13,11 @@ pub fn run(
     args: VerifyArgs,
     cfg: OutputConfig,
 ) -> i32 {
-    let result = (|| -> AppResult<CommandOutput> {
+    run_command(cfg, || {
         let token = read_input(&args.token)?;
         let outcome = verify_token_with_args(no_persist, data_dir, &args.verify, &token)?;
         Ok(CommandOutput::new(outcome.data, outcome.text))
-    })();
-
-    match result {
-        Ok(out) => {
-            emit_ok(cfg, out);
-            0
-        }
-        Err(err) => {
-            let code = err.exit_code();
-            emit_err(cfg, err);
-            code
-        }
-    }
+    })
 }
 
 pub struct VerifyOutcome {
